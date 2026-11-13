@@ -54,6 +54,23 @@ export default function NotificationCard({
     onDelete(id);
   };
 
+  const getActionLabel = () => {
+    const titleLower = title.toLowerCase();
+    const descLower = description.toLowerCase();
+    if (titleLower.includes('offer') || descLower.includes('offer')) {
+      if (
+        titleLower.includes('accepted') ||
+        titleLower.includes('declined') ||
+        descLower.includes('accepted') ||
+        descLower.includes('declined')
+      ) {
+        return 'Response Recorded';
+      }
+      return 'Respond to Offer';
+    }
+    return 'View Application';
+  };
+
   return (
     <div
       onClick={() => onSelect(notification)}
@@ -98,7 +115,7 @@ export default function NotificationCard({
               }}
               className="text-[10px] font-bold text-blue-600 hover:underline inline-flex items-center gap-0.5"
             >
-              Action Needed
+              {getActionLabel()}
             </Link>
           ) : (
             <div />

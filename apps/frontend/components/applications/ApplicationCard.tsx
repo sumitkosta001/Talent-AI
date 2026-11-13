@@ -2,41 +2,64 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { MapPin, DollarSign, Clock, Users, ArrowRight, Eye, Trash2, RotateCcw } from 'lucide-react';
+import { DollarSign, Clock, Eye, Trash2, RotateCcw, FileText } from 'lucide-react';
 import { Application } from '@/types/application';
+import { ApplicationService } from '@/services/application.service';
 
 interface ApplicationCardProps {
   application: Application;
   onArchive?: (id: string) => void;
   onRestore?: (id: string) => void;
+  onWithdraw?: (id: string) => void;
 }
 
 export default function ApplicationCard({
   application,
   onArchive,
   onRestore,
+  onWithdraw,
 }: ApplicationCardProps) {
-  const { id, company, jobTitle, location, salary, appliedDate, status, matchPercentage, logo, logoColor } = application;
+  const { id, company, jobTitle, location, salary, appliedDate, status, matchPercentage, logo, logoColor, resumeName, resumeId } = application;
 
   const getStatusStyle = (s: string) => {
-    switch (s) {
-      case 'Offer Received':
-      case 'Offer Accepted':
+    const norm = (s || '').toUpperCase();
+    switch (norm) {
+      case 'HIRED':
+        return 'bg-green-100 text-green-800 border-green-300 font-bold';
+      case 'OFFER':
+      case 'OFFER RECEIVED':
+      case 'OFFER ACCEPTED':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      case 'Technical Interview':
-      case 'HR Interview':
-      case 'Final Interview':
+      case 'OFFER DECLINED':
+        return 'bg-rose-50 text-rose-700 border-rose-200';
+      case 'TECHNICAL INTERVIEW':
+      case 'HR INTERVIEW':
+      case 'FINAL INTERVIEW':
+      case 'INTERVIEW':
+      case 'INTERVIEWED':
         return 'bg-violet-50 text-violet-700 border-violet-200';
-      case 'Rejected':
+      case 'SHORTLISTED':
+      case 'RESUME SHORTLISTED':
+        return 'bg-teal-50 text-teal-700 border-teal-200';
+      case 'SCREENING':
+        return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+      case 'REVIEWED':
+      case 'UNDER REVIEW':
+      case 'APPLICATION VIEWED':
+        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+      case 'REJECTED':
         return 'bg-red-50 text-red-700 border-red-200';
-      case 'Withdrawn':
+      case 'WITHDRAWN':
         return 'bg-amber-50 text-amber-700 border-amber-200';
-      case 'Archived':
+      case 'ARCHIVED':
         return 'bg-slate-100 text-slate-700 border-slate-300';
+      case 'APPLIED':
       default:
         return 'bg-blue-50 text-blue-700 border-blue-200';
     }
   };
+
+  const isWithdrawable = onWithdraw && ApplicationService.isWithdrawable(status);
 
   return (
     <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 hover:shadow-md hover:border-[#CBD5E1] transition-all relative text-left">
@@ -57,6 +80,15 @@ export default function ApplicationCard({
               <span className="flex items-center gap-0.5"><DollarSign size={12} /> {salary}</span>
               <span>·</span>
               <span className="flex items-center gap-0.5"><Clock size={12} /> Applied {appliedDate}</span>
+              {(resumeName || resumeId) && (
+                <>
+                  <span>·</span>
+                  <span className="flex items-center gap-1 text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                    <FileText size={10} />
+                    {resumeName || 'Resume Attached'}
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -80,6 +112,17 @@ export default function ApplicationCard({
               <Eye size={12} />
               Track Status
             </Link>
+
+            {isWithdrawable && (
+              <button
+                type="button"
+                onClick={() => onWithdraw(id)}
+                className="inline-flex items-center gap-1 bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 hover:text-red-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                title="Withdraw application"
+              >
+                Withdraw
+              </button>
+            )}
             
             {/* Archive / Restore actions */}
             {application.archived ? (

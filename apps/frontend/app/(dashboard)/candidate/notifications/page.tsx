@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNotifications } from '@/hooks/useNotifications';
 import NotificationsHeader from '@/components/notifications/NotificationsHeader';
 import NotificationStats from '@/components/notifications/NotificationStats';
@@ -31,16 +31,12 @@ export default function CandidateNotificationsPage() {
   } = useNotifications();
 
   const [activeTab, setActiveTab] = useState('All');
-  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // Sync selected notification on initial load or category tab change
-  useEffect(() => {
-    if (notifications.length > 0) {
-      setSelectedNotification(notifications[0]);
-    } else {
-      setSelectedNotification(null);
-    }
-  }, [notifications, activeTab]);
+  const selectedNotification =
+    (selectedId ? notifications.find((n) => n.id === selectedId) : null) ||
+    notifications[0] ||
+    null;
 
   // Handle Tab Switch Filter triggers
   const handleTabChange = (tab: string) => {
@@ -72,7 +68,7 @@ export default function CandidateNotificationsPage() {
   };
 
   const handleSelectNotification = (n: Notification) => {
-    setSelectedNotification(n);
+    setSelectedId(n.id);
     // Mark as read automatically when selected previewed
     if (!n.read) {
       markRead(n.id, true);
@@ -94,7 +90,7 @@ export default function CandidateNotificationsPage() {
         <h3 className="text-red-500 font-bold text-lg">Error Loading Notifications</h3>
         <p className="text-sm text-[#64748B]">{error}</p>
         <button
-          onClick={refetch}
+          onClick={() => refetch()}
           className="bg-[#2563EB] text-white px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer"
         >
           Retry Fetching
@@ -109,7 +105,7 @@ export default function CandidateNotificationsPage() {
       <NotificationsHeader
         onMarkAllRead={markAllRead}
         onClearAll={clearAll}
-        onRefresh={refetch}
+        onRefresh={() => refetch()}
       />
 
       {/* Counters Stats blocks */}

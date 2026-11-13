@@ -25,6 +25,23 @@ export default function NotificationDetails({ notification }: NotificationDetail
 
   const { title, description, timestamp, category, priority, relatedRoute } = notification;
 
+  const getActionLabel = () => {
+    const titleLower = title.toLowerCase();
+    const descLower = description.toLowerCase();
+    if (titleLower.includes('offer') || descLower.includes('offer')) {
+      if (
+        titleLower.includes('accepted') ||
+        titleLower.includes('declined') ||
+        descLower.includes('accepted') ||
+        descLower.includes('declined')
+      ) {
+        return 'Response Recorded';
+      }
+      return 'Respond to Offer';
+    }
+    return 'View Application';
+  };
+
   return (
     <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-sm h-full flex flex-col justify-between text-left space-y-6 min-h-[300px]">
       <div className="space-y-4">
@@ -46,7 +63,7 @@ export default function NotificationDetails({ notification }: NotificationDetail
             href={relatedRoute}
             className="inline-flex items-center gap-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
           >
-            Action Needed
+            {getActionLabel()}
             <ArrowUpRight size={14} />
           </Link>
         </div>

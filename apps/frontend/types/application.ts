@@ -2,13 +2,18 @@ export type ApplicationStatus =
   | 'Applied'
   | 'Application Viewed'
   | 'Under Review'
+  | 'Screening'
   | 'Resume Shortlisted'
+  | 'Shortlisted'
   | 'Assessment Pending'
   | 'Technical Interview'
   | 'HR Interview'
   | 'Final Interview'
+  | 'Interview'
   | 'Offer Received'
   | 'Offer Accepted'
+  | 'Offer Declined'
+  | 'Hired'
   | 'Rejected'
   | 'Withdrawn'
   | 'Archived';
@@ -73,6 +78,12 @@ export interface Application {
   rejectionFeedback?: string;
   rejectionImprovement?: string[];
   archived?: boolean;
+  resumeId?: string | null;
+  resumeName?: string | null;
+  coverLetter?: string | null;
+  candidateOfferResponse?: 'accepted' | 'declined' | null;
+  offerResponseAt?: string | null;
+  offerResponseNote?: string | null;
 }
 
 export interface ApplicationFilter {
@@ -93,4 +104,45 @@ export interface Analytics {
   successRate: number;
   responseRate: number;
   interviewRatio: number;
+}
+
+export interface ApplicationSubmitPayload {
+  resume_id?: string | null;
+  cover_letter?: string | null;
+}
+
+export interface BackendApplicationResponse {
+  id: string;
+  candidate_id: string;
+  job_id: string;
+  resume_id?: string | null;
+  status: string;
+  cover_letter?: string | null;
+  applied_at: string;
+  updated_at: string;
+  withdrawn_at?: string | null;
+  candidate_name?: string | null;
+  candidate_email?: string | null;
+  candidate_phone?: string | null;
+  candidate_headline?: string | null;
+  candidate_bio?: string | null;
+  candidate_location?: string | null;
+  candidate_avatar_url?: string | null;
+  candidate_skills?: string[] | null;
+  candidate_experience?: string | null;
+  ats_score?: number | null;
+  resume_filename?: string | null;
+  resume_mime_type?: string | null;
+  resume_file_size_bytes?: number | null;
+  candidate_offer_response?: string | null;
+  offer_response_at?: string | null;
+  offer_response_note?: string | null;
+}
+
+export interface BackendApplicationPaginatedResponse {
+  items: BackendApplicationResponse[];
+  total: number;
+  page: number;
+  size: number;
+  total_pages: number;
 }

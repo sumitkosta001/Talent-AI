@@ -215,43 +215,40 @@ class RecommendationEngine:
         resume_id = str(structured_resume.resume_id) if structured_resume.resume_id else "anonymous_candidate"
 
         # Step 1: Retrieval Pool Assembly
-        pool_factor = getattr(settings.recommendation, "pool_factor", 3)
-        retrieval_k = min(top_k * pool_factor, 100)
-
         faiss_search_results: Dict[str, float] = {}  # job_id -> semantic_similarity_score
         faiss_job_meta: Dict[str, Dict[str, Any]] = {}
-
-        try:
-            faiss_res: FAISSSearchResult = search_jobs_for_resume(structured_resume, top_k=retrieval_k)
-            for item in faiss_res.results:
-                faiss_search_results[item.entity_id] = item.similarity_score
-                faiss_job_meta[item.entity_id] = item.metadata
-        except Exception as e:
-            logger.warning("FAISS vector retrieval produced empty or exception result: %s", str(e))
-
-        # Build combined job requirements pool
         job_pool_dict: Dict[str, JobRequirements] = {}
 
-        # Add explicit candidate_jobs if supplied
-        if candidate_jobs:
+        if candidate_jobs is not None:
+            # Use explicit candidate_jobs pool directly
             for c_job in candidate_jobs:
                 if isinstance(c_job, dict):
                     c_job = JobRequirements.model_validate(c_job)
                 if c_job and c_job.job_id:
                     job_pool_dict[str(c_job.job_id)] = c_job
+        else:
+            # Fall back to FAISS vector retrieval pool
+            pool_factor = getattr(settings.recommendation, "pool_factor", 3)
+            retrieval_k = min(top_k * pool_factor, 100)
+            try:
+                faiss_res: FAISSSearchResult = search_jobs_for_resume(structured_resume, top_k=retrieval_k)
+                for item in faiss_res.results:
+                    faiss_search_results[item.entity_id] = item.similarity_score
+                    faiss_job_meta[item.entity_id] = item.metadata
+            except Exception as e:
+                logger.warning("FAISS vector retrieval produced empty or exception result: %s", str(e))
 
-        # Add jobs found in FAISS search metadata if not present
-        for j_id, meta in faiss_job_meta.items():
-            if j_id not in job_pool_dict:
-                title = meta.get("title", "Job Title")
-                req_sk = meta.get("required_skills", [])
-                req_dom = meta.get("required_domains", [])
-                job_pool_dict[j_id] = JobRequirements(
-                    job_id=j_id,
-                    title=title,
-                    required_skills=req_sk,
-                    required_domains=req_dom,
-                )
+            for j_id, meta in faiss_job_meta.items():
+                if j_id not in job_pool_dict:
+                    title = meta.get("title", "Job Title")
+                    req_sk = meta.get("required_skills", [])
+                    req_dom = meta.get("required_domains", [])
+                    job_pool_dict[j_id] = JobRequirements(
+                        job_id=j_id,
+                        title=title,
+                        required_skills=req_sk,
+                        required_domains=req_dom,
+                    )
 
         if not job_pool_dict:
             return JobRecommendationResponse(
@@ -318,12 +315,11 @@ class RecommendationEngine:
         # Primary: recommendation_score DESC, Tie-breaker 1: ats_score DESC, Tie-breaker 2: semantic_similarity_score DESC, Tie-breaker 3: job_id ASC
         recommendations.sort(
             key=lambda x: (
-                x.recommendation_score,
-                x.ats_score,
-                x.semantic_similarity_score,
-                -ord(x.job_id[0]) if x.job_id else 0,
+                -x.recommendation_score,
+                -x.ats_score,
+                -x.semantic_similarity_score,
+                x.job_id or "",
             ),
-            reverse=True,
         )
 
         # Step 4: Deduplicate and assign ranking positions
@@ -378,41 +374,38 @@ class RecommendationEngine:
         job_id = str(job_requirements.job_id) if job_requirements.job_id else "anonymous_job"
 
         # Step 1: Retrieval Pool Assembly
-        pool_factor = getattr(settings.recommendation, "pool_factor", 3)
-        retrieval_k = min(top_k * pool_factor, 100)
-
         faiss_search_results: Dict[str, float] = {}  # resume_id -> semantic_similarity_score
         faiss_cand_meta: Dict[str, Dict[str, Any]] = {}
-
-        try:
-            faiss_res: FAISSSearchResult = search_resumes_for_job(job_requirements, top_k=retrieval_k)
-            for item in faiss_res.results:
-                faiss_search_results[item.entity_id] = item.similarity_score
-                faiss_cand_meta[item.entity_id] = item.metadata
-        except Exception as e:
-            logger.warning("FAISS vector retrieval produced empty or exception result: %s", str(e))
-
-        # Build combined candidate resume pool
         resume_pool_dict: Dict[str, StructuredResume] = {}
 
-        # Add explicit candidate_resumes if supplied
-        if candidate_resumes:
+        if candidate_resumes is not None:
+            # Use explicit candidate_resumes pool directly
             for c_res in candidate_resumes:
                 if isinstance(c_res, dict):
                     c_res = StructuredResume.model_validate(c_res)
                 if c_res and c_res.resume_id:
                     resume_pool_dict[str(c_res.resume_id)] = c_res
+        else:
+            # Fall back to FAISS vector retrieval pool
+            pool_factor = getattr(settings.recommendation, "pool_factor", 3)
+            retrieval_k = min(top_k * pool_factor, 100)
+            try:
+                faiss_res: FAISSSearchResult = search_resumes_for_job(job_requirements, top_k=retrieval_k)
+                for item in faiss_res.results:
+                    faiss_search_results[item.entity_id] = item.similarity_score
+                    faiss_cand_meta[item.entity_id] = item.metadata
+            except Exception as e:
+                logger.warning("FAISS vector retrieval produced empty or exception result: %s", str(e))
 
-        # Add resumes found in FAISS search metadata if not present
-        for r_id, meta in faiss_cand_meta.items():
-            if r_id not in resume_pool_dict:
-                full_name = meta.get("full_name")
-                email = meta.get("email")
-                resume_pool_dict[r_id] = StructuredResume(
-                    resume_id=r_id,
-                    full_name=full_name,
-                    email=email,
-                )
+            for r_id, meta in faiss_cand_meta.items():
+                if r_id not in resume_pool_dict:
+                    full_name = meta.get("full_name")
+                    email = meta.get("email")
+                    resume_pool_dict[r_id] = StructuredResume(
+                        resume_id=r_id,
+                        full_name=full_name,
+                        email=email,
+                    )
 
         # Step 2: Self-Match Prevention & Filtering
         if self_resume_id and str(self_resume_id) in resume_pool_dict:
@@ -482,12 +475,11 @@ class RecommendationEngine:
         # Step 4: Deterministic Sorting & Tie-Breaking
         recommendations.sort(
             key=lambda x: (
-                x.recommendation_score,
-                x.ats_score,
-                x.semantic_similarity_score,
-                -ord(x.resume_id[0]) if x.resume_id else 0,
+                -x.recommendation_score,
+                -x.ats_score,
+                -x.semantic_similarity_score,
+                x.resume_id or "",
             ),
-            reverse=True,
         )
 
         # Step 5: Deduplicate and assign ranking positions

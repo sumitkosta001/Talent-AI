@@ -11,9 +11,12 @@ interface TimelineStepProps {
 export default function TimelineStep({ timeline }: TimelineStepProps) {
   const getIcon = (status: string) => {
     switch (status) {
+      case 'Hired':
+        return <Check size={13} className="text-emerald-700 font-bold" />;
       case 'Offer Received':
       case 'Offer Accepted':
         return <Award size={13} className="text-emerald-600" />;
+      case 'Offer Declined':
       case 'Rejected':
         return <AlertCircle size={13} className="text-red-600" />;
       case 'Application Viewed':
@@ -25,9 +28,12 @@ export default function TimelineStep({ timeline }: TimelineStepProps) {
 
   const getBorderColor = (status: string) => {
     switch (status) {
+      case 'Hired':
+        return 'border-emerald-600 bg-emerald-100 text-emerald-800';
       case 'Offer Received':
       case 'Offer Accepted':
         return 'border-emerald-500 bg-emerald-50';
+      case 'Offer Declined':
       case 'Rejected':
         return 'border-red-500 bg-red-50';
       default:

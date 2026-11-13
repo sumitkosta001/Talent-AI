@@ -32,6 +32,14 @@ from app.schemas.candidate import (
     SkillUpdate,
     SkillResponse,
 )
+from app.schemas.application import (
+    ApplicationCreate,
+    ApplicationStatusUpdate,
+    ApplicationResponse,
+    ApplicationPaginatedResponse,
+    ApplicationStatusHistoryItem,
+    ApplicationStatusHistoryResponse,
+)
 
 __all__ = [
     "UserSummary",
@@ -61,4 +69,10 @@ __all__ = [
     "SkillCreate",
     "SkillUpdate",
     "SkillResponse",
+    "ApplicationCreate",
+    "ApplicationStatusUpdate",
+    "ApplicationResponse",
+    "ApplicationPaginatedResponse",
+    "ApplicationStatusHistoryItem",
+    "ApplicationStatusHistoryResponse",
 ]

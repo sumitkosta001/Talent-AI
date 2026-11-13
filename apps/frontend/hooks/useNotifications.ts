@@ -21,25 +21,56 @@ export function useNotifications() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<NotificationFilter>(initialFilter);
 
-  const fetchNotifications = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const fetchNotifications = useCallback(async (isMounted?: { current: boolean }) => {
+    if (!isMounted || isMounted.current) setLoading(true);
+    if (!isMounted || isMounted.current) setError(null);
     try {
       const items = await NotificationService.getNotifications();
-      setNotifications(items);
-      setStats(calculateNotificationStats(items));
-    } catch (err: any) {
-      setError(err?.message || 'Failed to fetch notifications');
+      if (!isMounted || isMounted.current) {
+        setNotifications(items);
+        setStats(calculateNotificationStats(items));
+      }
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      if (!isMounted || isMounted.current) {
+        setError(errObj?.message || 'Failed to fetch notifications');
+      }
     } finally {
-      setLoading(false);
+      if (!isMounted || isMounted.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
-  }, [fetchNotifications]);
+    let isMounted = true;
+    (async () => {
+      if (isMounted) setLoading(true);
+      if (isMounted) setError(null);
+      try {
+        const items = await NotificationService.getNotifications();
+        if (isMounted) {
+          setNotifications(items);
+          setStats(calculateNotificationStats(items));
+        }
+      } catch (err: unknown) {
+        const errObj = err as { message?: string };
+        if (isMounted) {
+          setError(errObj?.message || 'Failed to fetch notifications');
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    })();
 
-  const updateFilter = useCallback((key: keyof NotificationFilter, value: any) => {
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const updateFilter = useCallback((key: keyof NotificationFilter, value: NotificationFilter[keyof NotificationFilter]) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   }, []);
 
@@ -126,8 +157,7 @@ export function useNotifications() {
 
     // Sort
     if (filters.sortBy === 'Newest') {
-      // Mock timestamps are parsed relatively, so keep list order or reverse
-      // In production we would sort by real ISO strings.
+      // Keep order
     }
 
     return result;

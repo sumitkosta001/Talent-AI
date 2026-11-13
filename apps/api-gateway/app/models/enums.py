@@ -110,11 +110,48 @@ class WorkMode(str, enum.Enum):
     ONSITE = "onsite"
 
 class ApplicationStatus(str, enum.Enum):
-    """Lifecycle status for candidate job applications."""
+    """Lifecycle status for candidate job applications.
+    
+    Includes standard recruitment workflow statuses:
+    - APPLIED: Initial submission.
+    - SCREENING: Candidate application under initial review.
+    - SHORTLISTED: Application passed initial screening.
+    - INTERVIEW: Candidate in interview stages.
+    - OFFER: Job offer extended.
+    - HIRED: Offer accepted / candidate hired (terminal).
+    - REJECTED: Candidate rejected (terminal).
+    - WITHDRAWN: Application withdrawn by candidate (terminal).
+    
+    Legacy compatibility aliases:
+    - REVIEWED (alias to screening / backward compatible)
+    - INTERVIEWED (alias to interview / backward compatible)
+    - ACCEPTED (alias to hired / backward compatible)
+    """
 
     APPLIED = "applied"
+    SCREENING = "screening"
+    SHORTLISTED = "shortlisted"
+    INTERVIEW = "interview"
+    OFFER = "offer"
+    HIRED = "hired"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+    # Compatibility aliases for prior steps/phases
     REVIEWED = "reviewed"
     INTERVIEWED = "interviewed"
-    REJECTED = "rejected"
     ACCEPTED = "accepted"
+
+
+class CandidateOfferResponse(str, enum.Enum):
+    """Candidate response decision to a job offer.
+
+    Members:
+        ACCEPTED — Candidate accepted the extended job offer.
+        DECLINED — Candidate declined the extended job offer.
+    """
+
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+
 

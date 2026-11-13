@@ -42,6 +42,18 @@ from app.exceptions.resume import (
     ResumeAlreadyProcessedError,
     ResumeNotRetryableError,
 )
+from app.exceptions.application import (
+    ApplicationError,
+    ApplicationNotFoundError,
+    DuplicateApplicationError,
+    IneligibleCandidateError,
+    InvalidResumeAttachmentError,
+    JobNotOpenForApplicationError,
+    WithdrawNotAllowedError,
+    InvalidStatusTransitionError,
+    OfferResponseNotAllowedError,
+    DuplicateOfferResponseError,
+)
 
 __all__ = [
     "TalentAIException",
@@ -79,6 +91,15 @@ __all__ = [
     "ResumeProcessingConflictError",
     "ResumeAlreadyProcessedError",
     "ResumeNotRetryableError",
+    "ApplicationError",
+    "ApplicationNotFoundError",
+    "DuplicateApplicationError",
+    "IneligibleCandidateError",
+    "InvalidResumeAttachmentError",
+    "JobNotOpenForApplicationError",
+    "WithdrawNotAllowedError",
+    "InvalidStatusTransitionError",
 ]
+
 
 

@@ -7,7 +7,8 @@ import { RecruiterApplicantService } from '@/services/applicant.service';
 import { RecruiterJob } from '@/types/job';
 import { Applicant } from '@/types/applicant';
 import ApplicantTable from '@/components/recruiter/ApplicantTable';
-import { Loader2, ArrowLeft, Calendar, DollarSign, MapPin, Eye, Check, X } from 'lucide-react';
+import StatusChangeModal from '@/components/recruiter/StatusChangeModal';
+import { Loader2, ArrowLeft, DollarSign, MapPin } from 'lucide-react';
 import Link from 'next/link';
 
 interface RecruiterJobDetailPageProps {
@@ -21,15 +22,16 @@ export default function RecruiterJobDetailPage({ params }: RecruiterJobDetailPag
   const [job, setJob] = useState<RecruiterJob | null>(null);
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusModalApp, setStatusModalApp] = useState<Applicant | null>(null);
 
   async function loadData() {
     try {
-      const [j, apps] = await Promise.all([
+      const [j, appsResult] = await Promise.all([
         RecruiterJobsService.getJobById(id),
-        RecruiterApplicantService.getApplicants(),
+        RecruiterApplicantService.getJobApplications({ jobId: id, size: 50 }).catch(() => ({ items: [] })),
       ]);
       setJob(j);
-      setApplicants(apps.filter((a) => a.jobId === id));
+      setApplicants(appsResult.items || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -41,14 +43,15 @@ export default function RecruiterJobDetailPage({ params }: RecruiterJobDetailPag
     loadData();
   }, [id]);
 
-  const handleShortlist = async (appId: string) => {
-    await RecruiterApplicantService.updateStatus(appId, 'Shortlisted');
-    loadData();
-  };
-
-  const handleReject = async (appId: string) => {
-    await RecruiterApplicantService.updateStatus(appId, 'Rejected');
-    loadData();
+  const handleStatusChangeConfirm = async (appId: string, newStatus: string, note?: string) => {
+    try {
+      await RecruiterApplicantService.updateStatus(appId, newStatus, note);
+      await loadData();
+      return { success: true };
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      return { success: false, error: errObj?.message || 'Failed to update status' };
+    }
   };
 
   if (loading) {
@@ -140,11 +143,17 @@ export default function RecruiterJobDetailPage({ params }: RecruiterJobDetailPag
         ) : (
           <ApplicantTable
             applicants={applicants}
-            onShortlist={handleShortlist}
-            onReject={handleReject}
+            onOpenStatusModal={(app) => setStatusModalApp(app)}
           />
         )}
       </div>
+
+      <StatusChangeModal
+        isOpen={!!statusModalApp}
+        applicant={statusModalApp}
+        onClose={() => setStatusModalApp(null)}
+        onConfirm={handleStatusChangeConfirm}
+      />
     </div>
   );
 }

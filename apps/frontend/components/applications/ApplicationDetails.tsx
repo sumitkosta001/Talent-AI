@@ -12,11 +12,15 @@ import Link from 'next/link';
 interface ApplicationDetailsProps {
   application: Application;
   onBack?: () => void;
+  onOfferResponse?: (decision: 'accepted' | 'declined', note?: string) => Promise<void>;
+  isSubmittingOfferResponse?: boolean;
 }
 
 export default function ApplicationDetails({
   application,
   onBack,
+  onOfferResponse,
+  isSubmittingOfferResponse = false,
 }: ApplicationDetailsProps) {
   const {
     company,
@@ -39,13 +43,25 @@ export default function ApplicationDetails({
 
   const getStatusColor = (s: string) => {
     switch (s) {
+      case 'Hired':
+        return 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold';
       case 'Offer Received':
       case 'Offer Accepted':
         return 'bg-green-50 text-green-700 border-green-200';
+      case 'Offer Declined':
+        return 'bg-rose-50 text-rose-700 border-rose-200';
       case 'Technical Interview':
       case 'HR Interview':
       case 'Final Interview':
+      case 'Interview':
         return 'bg-violet-50 text-violet-700 border-violet-200';
+      case 'Shortlisted':
+      case 'Resume Shortlisted':
+        return 'bg-teal-50 text-teal-700 border-teal-200';
+      case 'Screening':
+        return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+      case 'Under Review':
+        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
       case 'Rejected':
         return 'bg-red-50 text-red-700 border-red-200';
       case 'Withdrawn':
@@ -66,6 +82,21 @@ export default function ApplicationDetails({
           <ArrowLeft size={14} />
           Back to Applications
         </button>
+      )}
+
+      {/* Terminal Hired Success Banner */}
+      {status === 'Hired' && (
+        <div className="bg-emerald-50 border border-emerald-200 p-5 rounded-2xl flex items-center gap-3.5 text-emerald-900 shadow-sm text-left">
+          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg flex-shrink-0">
+            ✓
+          </div>
+          <div>
+            <h4 className="font-bold text-sm text-emerald-950">Congratulations! You are officially HIRED!</h4>
+            <p className="text-xs text-emerald-800 mt-0.5">
+              Your application was confirmed and finalized by the hiring team. Welcome aboard!
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Header layout */}
@@ -133,7 +164,15 @@ export default function ApplicationDetails({
           )}
 
           {offer && (
-            <OfferLetter offer={offer} />
+            <OfferLetter
+              offer={offer}
+              candidateOfferResponse={application.candidateOfferResponse}
+              offerResponseAt={application.offerResponseAt}
+              offerResponseNote={application.offerResponseNote}
+              applicationStatus={status}
+              onRespond={onOfferResponse}
+              isSubmitting={isSubmittingOfferResponse}
+            />
           )}
 
           {interview && (

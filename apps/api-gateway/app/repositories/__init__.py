@@ -9,6 +9,7 @@ from app.repositories.candidate import (
     ExperienceRepository,
     SkillRepository,
 )
+from app.repositories.application_repository import ApplicationRepository
 
 __all__ = [
     "UserRepository",
@@ -17,4 +18,5 @@ __all__ = [
     "EducationRepository",
     "ExperienceRepository",
     "SkillRepository",
+    "ApplicationRepository",
 ]

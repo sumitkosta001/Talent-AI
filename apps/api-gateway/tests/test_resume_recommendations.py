@@ -352,6 +352,13 @@ def test_faiss_and_ats_hybrid_integration():
     py_job = create_sample_python_job()
     design_job = create_sample_designer_job()
 
+    # Rebuild FAISS indexes to isolate this test from stale persistent data
+    # accumulated by prior test runs and production indexing.
+    job_index = get_job_faiss_index()
+    job_index.rebuild()
+    resume_index = get_resume_faiss_index()
+    resume_index.rebuild()
+
     # Index jobs into Day 32 FAISS
     index_job(py_job.job_id, py_job)
     index_job(design_job.job_id, design_job)

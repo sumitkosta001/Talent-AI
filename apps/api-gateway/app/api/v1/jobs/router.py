@@ -11,14 +11,19 @@ from uuid import UUID
 from typing import Annotated, Optional, List
 from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.dependencies import get_db
-from app.auth.dependencies import get_current_company
+from app.auth.dependencies import get_current_company, get_current_candidate
 from app.models.enums import WorkMode, JobStatus
 from app.models.user import User
+from app.models.job import Job
+from app.exceptions.auth import PermissionDeniedError
 from app.schemas.job import JobCreate, JobUpdate, JobResponse, JobPaginatedResponse
+from app.schemas.application import ApplicationCreate, ApplicationResponse, ApplicationPaginatedResponse
 from app.services.job_service import JobService
+from app.services.application_service import ApplicationService
 
 from app.services.resume_processing.models import (
     JobRequirements,
@@ -346,6 +351,79 @@ async def close_job_endpoint(
     job = await service.close_job(job_id, user=current_user)
     return JobResponse.model_validate(job)
 
+
+@router.post(
+    "/{job_id}/applications",
+    response_model=ApplicationResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Submit candidate application for a job",
+    description="Allows an authenticated candidate to apply to an active, published job posting.",
+)
+async def apply_to_job_endpoint(
+    job_id: UUID,
+    payload: ApplicationCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_candidate: Annotated[User, Depends(get_current_candidate)],
+) -> ApplicationResponse:
+    """Submit a job application for the authenticated candidate."""
+    service = ApplicationService(db)
+    application = await service.apply_to_job(
+        job_id=job_id,
+        data=payload,
+        candidate_user=current_candidate,
+    )
+    return ApplicationResponse.model_validate(application)
+
+@router.get(
+    "/{job_id}/applications",
+    response_model=ApplicationPaginatedResponse,
+    status_code=status.HTTP_200_OK,
+    summary="List applications for a specific job (recruiter)",
+    description=(
+        "Recruiters or hiring managers can list active applications for a job belonging to their company. "
+        "Supports pagination and safe sorting (applied_at, updated_at, status)."
+    ),
+    operation_id="list_job_applications",
+)
+async def list_job_applications_endpoint(
+    job_id: UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_company)],
+    page: int = Query(1, ge=1, description="Page number"),
+    size: int = Query(10, ge=1, le=100, description="Page size"),
+    sort_by: str = Query("applied_at", description="Field to sort by"),
+    sort_order: str = Query("desc", description="Sort direction (asc or desc)"),
+    status: Optional[str] = Query(None, description="Optional status filter"),
+) -> ApplicationPaginatedResponse:
+    if not current_user.company_id:
+        raise PermissionDeniedError("Recruiter account is not affiliated with any company.")
+    job_stmt = select(Job).where(Job.id == job_id, Job.is_deleted == False)
+    job_res = await db.execute(job_stmt)
+    job = job_res.scalar_one_or_none()
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    if job.company_id != current_user.company_id:
+        raise PermissionDeniedError(
+            "Access denied. You can only list applications for jobs belonging to your company."
+        )
+    from app.repositories.application_repository import ApplicationRepository
+    repo = ApplicationRepository(db)
+    applications, total = await repo.list_by_job(
+        job_id=job_id,
+        limit=size,
+        offset=(page - 1) * size,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        status=status,
+    )
+    total_pages = (total + size - 1) // size if total else 0
+    return ApplicationPaginatedResponse(
+        items=[ApplicationResponse.from_orm_enriched(app) for app in applications],
+        total=total,
+        page=page,
+        size=size,
+        total_pages=total_pages,
+    )
 
 # ==============================================================================
 # PHASE 4: FAISS VECTOR & CANDIDATE RECOMMENDATION ENDPOINTS

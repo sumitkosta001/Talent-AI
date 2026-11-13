@@ -31,18 +31,51 @@ export function useApplications() {
       setApplications(apps);
       const stats = await ApplicationService.getAnalytics();
       setAnalytics(stats);
-    } catch (err: any) {
-      setError(err?.message || 'Failed to fetch application history');
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setError(errObj?.message || 'Failed to fetch application history');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchApplicationsData();
+    let isMounted = true;
+    (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const apps = await ApplicationService.getApplications();
+        if (!isMounted) return;
+        setApplications(apps);
+        const stats = await ApplicationService.getAnalytics();
+        if (!isMounted) return;
+        setAnalytics(stats);
+      } catch (err: unknown) {
+        if (!isMounted) return;
+        const errObj = err as { message?: string };
+        setError(errObj?.message || 'Failed to fetch application history');
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    })();
+
+    if (typeof window !== 'undefined') {
+      const handleSubmitted = () => {
+        fetchApplicationsData();
+      };
+      window.addEventListener('application-submitted', handleSubmitted);
+      return () => {
+        isMounted = false;
+        window.removeEventListener('application-submitted', handleSubmitted);
+      };
+    }
+    return () => {
+      isMounted = false;
+    };
   }, [fetchApplicationsData]);
 
-  const updateFilter = useCallback((key: keyof ApplicationFilter, value: any) => {
+  const updateFilter = useCallback((key: keyof ApplicationFilter, value: unknown) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   }, []);
 

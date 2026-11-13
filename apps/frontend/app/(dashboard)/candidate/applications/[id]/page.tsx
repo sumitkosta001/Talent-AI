@@ -19,6 +19,7 @@ export default function ApplicationDetailPage({ params }: ApplicationDetailPageP
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
+  const [isSubmittingOffer, setIsSubmittingOffer] = useState(false);
 
   async function loadData() {
     setLoading(true);
@@ -56,6 +57,25 @@ export default function ApplicationDetailPage({ params }: ApplicationDetailPageP
     }
   };
 
+  const handleOfferResponse = async (decision: 'accepted' | 'declined', note?: string) => {
+    if (!application) return;
+    setIsSubmittingOffer(true);
+    try {
+      const updated = await ApplicationService.respondToOffer(application.id, decision, note);
+      setApplication(updated);
+      alert(
+        decision === 'accepted'
+          ? 'Congratulations! You have accepted the offer.'
+          : 'You have declined the offer.'
+      );
+    } catch (err: any) {
+      alert(`Failed to respond to offer: ${err?.message || 'Please try again.'}`);
+      throw err;
+    } finally {
+      setIsSubmittingOffer(false);
+    }
+  };
+
   if (loading && !application) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
@@ -80,7 +100,7 @@ export default function ApplicationDetailPage({ params }: ApplicationDetailPageP
     );
   }
 
-  const showWithdraw = application.status !== 'Withdrawn' && application.status !== 'Rejected' && application.status !== 'Offer Accepted';
+  const showWithdraw = ApplicationService.isWithdrawable(application.status);
 
   return (
     <div className="p-6 space-y-6 max-w-5xl mx-auto text-[#0F172A]">
@@ -104,6 +124,8 @@ export default function ApplicationDetailPage({ params }: ApplicationDetailPageP
       <ApplicationDetailsComponent
         application={application}
         onBack={() => window.history.back()}
+        onOfferResponse={handleOfferResponse}
+        isSubmittingOfferResponse={isSubmittingOffer}
       />
 
       {/* Withdraw Modal popup */}
