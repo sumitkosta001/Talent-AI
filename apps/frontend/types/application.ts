@@ -30,6 +30,8 @@ export interface ApplicationTimeline {
   date: string;
   time?: string;
   description: string;
+  note?: string;
+  isSystemEvent?: boolean;
   completed: boolean;
 }
 

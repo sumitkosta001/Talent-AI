@@ -283,14 +283,22 @@ export class ApplicationService {
               displayStatus = 'Applied';
           }
 
-          let desc = h.note || `Application status changed to ${displayStatus}.`;
-          if (!h.note && displayStatus === 'Applied') {
+          let desc = `Application status changed to ${displayStatus}.`;
+          if (displayStatus === 'Applied') {
             desc = 'Application submitted successfully.';
-          } else if (!h.note && displayStatus === 'Offer Received') {
+          } else if (displayStatus === 'Offer Received') {
             desc = 'Job offer extended by recruiter.';
-          } else if (!h.note && displayStatus === 'Hired') {
-            desc = 'Candidate hired. Welcome aboard!';
+          } else if (displayStatus === 'Offer Accepted') {
+            desc = 'Candidate accepted the job offer.';
+          } else if (displayStatus === 'Offer Declined') {
+            desc = 'Candidate declined the job offer.';
+          } else if (displayStatus === 'Hired') {
+            desc = 'Hiring confirmed by recruiter.';
           }
+
+          const isDefaultSystemNote =
+            !h.note || h.note === 'Initial application submission';
+          const auditNote = isDefaultSystemNote ? undefined : h.note;
 
           const dateStr = h.changed_at ? h.changed_at.split('T')[0] : '';
           const timeStr = h.changed_at ? new Date(h.changed_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : undefined;
@@ -300,6 +308,8 @@ export class ApplicationService {
             date: dateStr,
             time: timeStr,
             description: desc,
+            note: auditNote,
+            isSystemEvent: isDefaultSystemNote,
             completed: true,
           };
         });

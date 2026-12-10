@@ -170,6 +170,7 @@ export default function ApplicationDetails({
               offerResponseAt={application.offerResponseAt}
               offerResponseNote={application.offerResponseNote}
               applicationStatus={status}
+              hiredDate={timeline.find((t) => t.status === 'Hired')?.date || application.lastUpdated}
               onRespond={onOfferResponse}
               isSubmitting={isSubmittingOfferResponse}
             />

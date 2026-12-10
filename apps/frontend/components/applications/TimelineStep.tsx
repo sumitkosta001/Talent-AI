@@ -60,6 +60,16 @@ export default function TimelineStep({ timeline }: TimelineStepProps) {
           <div>
             <h4 className="font-bold text-[#0F172A] text-xs sm:text-sm">{step.status}</h4>
             <p className="text-xs text-[#64748B] mt-0.5 max-w-xl leading-relaxed">{step.description}</p>
+            {step.note && (
+              <div className="mt-1.5 bg-slate-50 border-l-2 border-blue-400 px-2.5 py-1.5 rounded-r-lg max-w-xl">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                  {step.status === 'Offer Accepted' || step.status === 'Offer Declined'
+                    ? 'Candidate Note'
+                    : 'Recruiter Note'}
+                </span>
+                <p className="text-xs text-[#334155] italic mt-0.5">&quot;{step.note}&quot;</p>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0 text-[10px] sm:text-xs text-[#64748B] font-semibold bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded-md h-fit">

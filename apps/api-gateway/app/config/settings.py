@@ -263,12 +263,12 @@ class ResumeSettings(BaseAppSettings):
 class MinioSettings(BaseAppSettings):
     """MinIO Object Storage configuration settings."""
 
-    endpoint: str = Field("127.0.0.1:9000", validation_alias="MINIO_ENDPOINT")
-    access_key: str = Field("talentai-admin", validation_alias="MINIO_ACCESS_KEY")
-    secret_key: str = Field("CHANGE_THIS_TO_A_LONG_RANDOM_PASSWORD", validation_alias="MINIO_SECRET_KEY")
-    secure: bool = Field(False, validation_alias="MINIO_SECURE")
-    bucket: str = Field("talentai-resumes", validation_alias="MINIO_BUCKET")
-    region: str = Field("us-east-1", validation_alias="MINIO_REGION")
+    endpoint: str = Field("https://344d7ed95bae4665068374a12d782e20.r2.cloudflarestorage.com", validation_alias="MINIO_ENDPOINT")
+    access_key: str = Field("b582ab1d306368b40803a1526c9db2f9", validation_alias="MINIO_ACCESS_KEY")
+    secret_key: str = Field("a7f119c8fb4fe77df0f", validation_alias="MINIO_SECRET_KEY")
+    secure: bool = Field(True, validation_alias="MINIO_SECURE")
+    bucket: str = Field("talent-ai-resumes", validation_alias="MINIO_BUCKET")
+    region: str = Field("auto", validation_alias="MINIO_REGION")
 
 
 class OCRSettings(BaseAppSettings):

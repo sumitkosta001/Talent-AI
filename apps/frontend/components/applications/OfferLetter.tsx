@@ -10,6 +10,7 @@ interface OfferLetterProps {
   offerResponseAt?: string | null;
   offerResponseNote?: string | null;
   applicationStatus?: string;
+  hiredDate?: string | null;
   onRespond?: (decision: 'accepted' | 'declined', note?: string) => Promise<void>;
   isSubmitting?: boolean;
 }
@@ -20,6 +21,7 @@ export default function OfferLetter({
   offerResponseAt,
   offerResponseNote,
   applicationStatus,
+  hiredDate,
   onRespond,
   isSubmitting = false,
 }: OfferLetterProps) {
@@ -81,9 +83,11 @@ export default function OfferLetter({
           <Award size={18} className="text-[#22C55E]" />
           Job Offer Details
         </h4>
-        <span className="text-[10px] text-[#64748B] font-semibold">
-          Deadline: {offer.deadline}
-        </span>
+        {currentResponse !== 'accepted' && applicationStatus !== 'Hired' && (
+          <span className="text-[10px] text-[#64748B] font-semibold">
+            Deadline: {offer.deadline}
+          </span>
+        )}
       </div>
 
       <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3 text-xs leading-relaxed">
@@ -136,10 +140,17 @@ export default function OfferLetter({
               ✓ You have accepted this offer. Awaiting final confirmation and hiring onboarding from the recruiter.
             </p>
           )}
-          {currentResponse === 'accepted' && applicationStatus === 'Hired' && (
-            <p className="text-[11px] text-emerald-800 font-bold pt-1">
-              ✓ Recruiter has confirmed your acceptance. Status: HIRED!
-            </p>
+          {applicationStatus === 'Hired' && (
+            <div className="pt-1.5 mt-1.5 border-t border-emerald-200/70 space-y-0.5">
+              <p className="text-[11px] text-emerald-900 font-bold">
+                ✓ Hiring Confirmed
+              </p>
+              {hiredDate && (
+                <p className="text-[10px] text-emerald-800 font-medium">
+                  Confirmed on {new Date(hiredDate).toLocaleDateString()}
+                </p>
+              )}
+            </div>
           )}
         </div>
       )}
