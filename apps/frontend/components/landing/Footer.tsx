@@ -1,57 +1,115 @@
 import React from 'react';
 import Link from 'next/link';
-import { ExternalLink } from 'lucide-react';
 import Logo from '@/components/common/Logo';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0F172A] text-white py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="grid md:grid-cols-4 gap-10 mb-12">
-          <div>
-            <div className="mb-4">
-              <Logo lightText={true} />
-            </div>
-            <p className="text-sm text-slate-400 leading-relaxed">
-              AI-powered recruitment platform for the modern world of work.
+    <footer id="about" className="bg-white border-t border-[#E5E9ED] text-left">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-10 border-b border-[#E5E9ED]">
+          {/* Brand */}
+          <div className="col-span-2 md:col-span-1 space-y-3">
+            <Logo />
+            <p className="text-xs text-[#697586] leading-relaxed max-w-xs">
+              Intelligent recruitment workflows for modern hiring teams and candidates.
             </p>
-            <div className="flex gap-3 mt-4">
-              {[ExternalLink, ExternalLink, ExternalLink].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center hover:bg-slate-700 transition-colors"
-                >
-                  <Icon size={14} className="text-slate-400" />
-                </a>
-              ))}
-            </div>
           </div>
-          {[
-            { title: 'Product', links: ['Features', 'Pricing', 'Changelog', 'Roadmap'] },
-            { title: 'Company', links: ['About', 'Blog', 'Careers', 'Press'] },
-            {
-              title: 'Legal',
-              links: ['Privacy Policy', 'Terms of Service', 'Cookie Policy', 'GDPR'],
-            },
-          ].map(({ title, links }) => (
-            <div key={title}>
-              <h4 className="font-semibold text-sm mb-4">{title}</h4>
-              <ul className="space-y-2">
-                {links.map((l) => (
-                  <li key={l}>
-                    <a href="#" className="text-sm text-slate-400 hover:text-white transition-colors">
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+
+          {/* Product */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#14243A]">
+              Product
+            </h3>
+            <ul className="space-y-2 text-sm text-[#526174]">
+              <li>
+                <Link href="#product" className="hover:text-[#14243A] transition-colors">
+                  Resume Intelligence
+                </Link>
+              </li>
+              <li>
+                <Link href="#product" className="hover:text-[#14243A] transition-colors">
+                  Candidate Matching
+                </Link>
+              </li>
+              <li>
+                <Link href="#how-it-works" className="hover:text-[#14243A] transition-colors">
+                  How It Works
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Candidate */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#14243A]">
+              Candidates
+            </h3>
+            <ul className="space-y-2 text-sm text-[#526174]">
+              <li>
+                <Link href="/jobs" className="hover:text-[#14243A] transition-colors">
+                  Browse Jobs
+                </Link>
+              </li>
+              <li>
+                <Link href="/candidate/applications" className="hover:text-[#14243A] transition-colors">
+                  My Applications
+                </Link>
+              </li>
+              <li>
+                <Link href="/candidate/resume" className="hover:text-[#14243A] transition-colors">
+                  Resume Management
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Recruiter */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#14243A]">
+              Recruiters
+            </h3>
+            <ul className="space-y-2 text-sm text-[#526174]">
+              <li>
+                <Link href="/recruiter/jobs" className="hover:text-[#14243A] transition-colors">
+                  Manage Jobs
+                </Link>
+              </li>
+              <li>
+                <Link href="/recruiter/applicants" className="hover:text-[#14243A] transition-colors">
+                  Review Applicants
+                </Link>
+              </li>
+              <li>
+                <Link href="/recruiter/analytics" className="hover:text-[#14243A] transition-colors">
+                  Hiring Analytics
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Account */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#14243A]">
+              Account
+            </h3>
+            <ul className="space-y-2 text-sm text-[#526174]">
+              <li>
+                <Link href="/login" className="hover:text-[#14243A] transition-colors">
+                  Log In
+                </Link>
+              </li>
+              <li>
+                <Link href="/register" className="hover:text-[#14243A] transition-colors">
+                  Get Started
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div className="border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">© 2025 TalentAI Inc. All rights reserved.</p>
-          <p className="text-xs text-slate-500">Made with ♥ for better hiring</p>
+
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#697586]">
+          <p>© {new Date().getFullYear()} Talent-AI. All rights reserved.</p>
+          <p>Enterprise Recruitment &amp; Talent Management Platform</p>
         </div>
       </div>
     </footer>

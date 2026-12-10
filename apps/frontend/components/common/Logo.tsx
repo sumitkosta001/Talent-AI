@@ -8,7 +8,7 @@ interface LogoProps {
 export default function Logo({ lightText = false }: LogoProps) {
   return (
     <div className="flex items-center gap-2">
-      <div className="w-8 h-8 bg-[#2563EB] rounded-lg flex items-center justify-center">
+      <div className="w-8 h-8 bg-[#0D9488] rounded-lg flex items-center justify-center">
         <Bot size={16} className="text-white" />
       </div>
       <span className={`font-bold text-lg ${lightText ? 'text-white' : 'text-[#0F172A]'}`}>
