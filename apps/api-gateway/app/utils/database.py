@@ -5,7 +5,7 @@ query execution, scalar retrieval, and session state management.
 """
 
 import logging
-from typing import Any, Dict, Optional, Sequence
+from typing import Any, Dict, Optional, Sequence, cast
 from contextlib import asynccontextmanager
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import Executable
@@ -120,7 +120,7 @@ async def execute(
         DatabaseQueryError: If query execution fails.
     """
     try:
-        return await session.execute(statement, params or {})
+        return await session.execute(cast(Any, statement), params)
     except Exception as exc:
         logger.error(f"Statement execution failed: {exc}")
         raise DatabaseQueryError(message=f"Query execution failed: {exc}") from exc
@@ -145,7 +145,7 @@ async def scalar(
         DatabaseQueryError: If scalar query execution fails.
     """
     try:
-        result = await session.execute(statement, params or {})
+        result = await session.execute(cast(Any, statement), params)
         return result.scalar()
     except Exception as exc:
         logger.error(f"Scalar query execution failed: {exc}")

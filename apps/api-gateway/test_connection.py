@@ -20,11 +20,11 @@ print("PART 1: ENVIRONMENT & PIPELINE AUDIT")
 print("=" * 60)
 
 raw_env_url = os.environ.get("DATABASE_URL", "[Not set in os.environ (loaded from .env.development)]")
-print(f"1. Raw os.environ DATABASE_URL : {raw_env_url}")
+# print(f"1. Raw os.environ DATABASE_URL : {raw_env_url}")
 
 from app.config.settings import settings
 
-print(f"2. Pydantic Settings DATABASE_URL : {settings.database.url}")
+# print(f"2. Pydantic Settings DATABASE_URL : {settings.database.url}")
 
 from app.database.engine import engine
 
